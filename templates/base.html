@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin PRO</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7fa;
+            min-height: 100vh;
+            color: #333;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            padding: 22px;
+            box-shadow: 3px 0 12px rgba(0,0,0,0.2);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 999;
+        }
+
+        .sidebar .brand {
+            margin-bottom: 24px;
+        }
+
+        .sidebar .brand h4 {
+            margin: 0 0 6px;
+            font-size: 1.2rem;
+        }
+
+        .sidebar .brand span {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .sidebar a {
+            color: #cbd5e1;
+            display: block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin: 8px 0;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .sidebar a.logout {
+            margin-top: 30px;
+            background: #ef4444;
+            color: white;
+        }
+
+        .content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 22px 30px;
+        }
+
+        /* HAMBURGER MENU */
+        .hamburger {
+            display: none;
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1001;
+            border-radius: 6px;
+        }
+
+        .user-info {
+            padding: 10px 14px;
+            background: #1e293b;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .user-info strong {
+            color: #f8fafc;
+        }
+
+        .user-info small {
+            color: #cbd5e1;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                position: fixed;
+                left: -100%;
+                height: 100vh;
+                transition: 0.3s;
+                overflow-y: auto;
+                top: 0;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .content {
+                margin-left: 0;
+                width: 100%;
+                padding: 60px 15px 15px 15px;
+            }
+
+            body.mobile-menu-open {
+                overflow: hidden;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: #0f172a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        table th,
+        table td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 8px;
+            vertical-align: middle;
+        }
+
+        table th {
+            background: #0f172a;
+            color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        /* DARK MODE */
+        body.dark {
+            background: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+
+        body.dark .sidebar {
+            background: linear-gradient(180deg, #0f172a 0%, #1a1f2e 100%);
+        }
+
+        body.dark .card {
+            background: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+
+        body.dark table th {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        body.dark table td,
+        body.dark table th {
+            border-color: #475569;
+        }
+
+        body.dark tr:nth-child(even) {
+            background: #1e293b !important;
+        }
+
+        body.dark input {
+            background: #334155;
+            color: #e2e8f0;
+            border-color: #475569;
+        }
+
+        body.dark .btn-edit {
+            background: #3b82f6;
+        }
+
+        body.dark .btn-del {
+            background: #ef4444;
+        }
+
+        .theme-toggle {
+            display: inline-block;
+            margin-left: 15px;
+        }
+
+        .theme-toggle a {
+            padding: 8px 14px !important;
+            margin: 0 4px !important;
+            border-radius: 6px;
+            background: #3b82f6;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        .theme-toggle a:hover {
+            background: #1e40af !important;
+        }
+    </style>
+</head>
+
+<body class="{{ theme if theme else 'light' }}">
+
+<button class="hamburger" onclick="toggleMenu()">☰</button>
+
+<div class="sidebar" id="sidebar">
+    <div class="brand">
+        <h4>🚀 ADMIN DASH</h4>
+        <span>Manajemen Proyek</span>
+    </div>
+
+    <div class="user-info">
+        <strong>{{ session.get('username', 'User') }}</strong><br>
+        <small>{{ session.get('role', 'user').upper() }}</small>
+    </div>
+
+    <a href="/" class="active">Dashboard</a>
+    {% if session.get('role') == 'admin' %}
+    <a href="/project">Project</a>
+    {% endif %}
+    <a href="/absensi">Absensi</a>
+    <a href="/pekerja">Pekerja</a>
+    <a href="/gaji">Gaji</a>
+    <a href="/keuangan">Keuangan</a>
+    <div style="margin-top: 30px; border-top: 1px solid #475569; padding-top: 15px;">
+        <strong style="font-size: 0.85rem; color: #cbd5e1;">Theme:</strong>
+        <div class="theme-toggle">
+            <a href="/theme/light">☀️</a>
+            <a href="/theme/dark">🌙</a>
+        </div>
+    </div>
+    <a href="/logout" class="logout">Logout</a>
+</div>
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+<script>
+function toggleMenu() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('active');
+    document.body.classList.toggle('mobile-menu-open');
+}
+
+// Close menu when clicking a link
+document.querySelectorAll('.sidebar a').forEach(link => {
+    link.addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('active');
+        document.body.classList.remove('mobile-menu-open');
+    });
+});
+
+// Close menu when clicking outside on mobile
+document.addEventListener('click', (e) => {
+    const sidebar = document.getElementById('sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('active');
+        document.body.classList.remove('mobile-menu-open');
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Edit Keuangan</h1>
+
+<form method="post" action="/edit_keuangan/{{ d[0] }}">
+    <div class="mb-3">
+        <label class="form-label">Project</label>
+        <select name="project" class="form-control">
+            <option value="UMUM" {% if d[1]=='UMUM' %}selected{% endif %}>UMUM</option>
+            {% for p in projects %}
+                <option value="{{ p[0] }}" {% if d[1]==p[0] %}selected{% endif %}>{{ p[0] }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Jenis</label>
+        <select name="jenis" class="form-control">
+            <option value="Masuk" {% if d[2]=='Masuk' %}selected{% endif %}>Masuk</option>
+            <option value="Keluar" {% if d[2]=='Keluar' %}selected{% endif %}>Keluar</option>
+            <option value="Kasbon" {% if d[2]=='Kasbon' %}selected{% endif %}>Kasbon</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Jumlah</label>
+        <input type="number" name="jumlah" class="form-control" value="{{ d[3] }}" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <a href="/keuangan" class="btn btn-secondary">Batal</a>
+</form>
+
+{% endblock %}

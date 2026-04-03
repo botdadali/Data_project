@@ -1,0 +1,654 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .dashboard-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    body.dark .dashboard-title {
+        color: #f8fafc;
+    }
+
+    /* KPI CARDS */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .kpi-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 20px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        transition: 0.3s;
+        cursor: default;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+    }
+
+    .kpi-card.pekerja {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .kpi-card.absensi {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .kpi-card.transaksi {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .kpi-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+
+    .kpi-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-top: 12px;
+    }
+
+    /* HEADER CARD */
+    .header-card {
+        background: white;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    body.dark .header-card {
+        background: #334155;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    .refresh-info {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .refresh-info strong {
+        display: block;
+        font-size: 1rem;
+        margin-bottom: 4px;
+        color: #0f172a;
+    }
+
+    .refresh-info small {
+        color: #64748b;
+        font-size: 0.85rem;
+    }
+
+    body.dark .refresh-info strong {
+        color: #f8fafc;
+    }
+
+    body.dark .refresh-info small {
+        color: #cbd5e1;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    /* SECTION TITLE */
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 28px 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    body.dark .section-title {
+        color: #f8fafc;
+    }
+
+    /* CHARTS */
+    .chart-card {
+        background: white;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+    }
+
+    body.dark .chart-card {
+        background: #334155;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    .chart-container {
+        position: relative;
+        height: 360px;
+        margin-top: 16px;
+    }
+
+    .chart-container canvas {
+        max-height: 360px;
+    }
+
+    /* FORM CARD */
+    .form-card {
+        background: white;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+    }
+
+    body.dark .form-card {
+        background: #334155;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    .form-card form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .form-card input {
+        padding: 10px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        flex: 1;
+        min-width: 150px;
+    }
+
+    body.dark .form-card input {
+        background: #475569;
+        border-color: #64748b;
+        color: #f8fafc;
+    }
+
+    .form-card button {
+        padding: 10px 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .form-card button:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+
+    /* EXPORT BUTTONS */
+    .export-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .export-buttons a {
+        text-decoration: none;
+    }
+
+    /* TABLE */
+    .table-card {
+        background: white;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+        overflow-x: auto;
+    }
+
+    body.dark .table-card {
+        background: #334155;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    .table-card table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+    }
+
+    .table-card th,
+    .table-card td {
+        border: 1px solid #e2e8f0;
+        padding: 12px 10px;
+        vertical-align: middle;
+    }
+
+    .table-card th {
+        background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+        color: #f8fafc;
+        font-weight: 600;
+    }
+
+    body.dark .table-card th {
+        background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
+    }
+
+    body.dark .table-card td,
+    body.dark .table-card th {
+        border-color: #475569;
+    }
+
+    .table-card tr:nth-child(even) {
+        background: #f9fafb;
+    }
+
+    body.dark .table-card tr:nth-child(even) {
+        background: #1e293b;
+    }
+
+    .table-card tr:hover {
+        background: #f1f5f9;
+    }
+
+    body.dark .table-card tr:hover {
+        background: #475569;
+    }
+
+    /* ACTION BUTTONS */
+    .btn-group {
+        display: flex;
+        gap: 6px;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.2s;
+    }
+
+    .btn-edit {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #2563eb;
+    }
+
+    .btn-del {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-del:hover {
+        background: #dc2626;
+    }
+
+    .btn-success {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #059669;
+    }
+
+    .btn-info {
+        background: #0ea5e9;
+        color: white;
+    }
+
+    .btn-info:hover {
+        background: #0284c7;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+        .dashboard-title {
+            font-size: 1.5rem;
+        }
+
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .header-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .button-group {
+            justify-content: center;
+            width: 100%;
+        }
+
+        .export-buttons {
+            flex-direction: column;
+        }
+
+        .export-buttons a {
+            width: 100%;
+        }
+
+        .form-card form {
+            flex-direction: column;
+        }
+
+        .form-card input {
+            width: 100%;
+        }
+
+        .form-card button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="dashboard-title">
+    📊 Dashboard Manajemen
+</div>
+
+<div class="header-card">
+    <div class="refresh-info">
+        <strong>🔄 Pembaruan Data</strong>
+        <small>Last refresh: <strong>{{ last_refresh or 'Belum pernah' }}</strong></small>
+    </div>
+    <div class="button-group">
+        <a href="/refresh" class="btn btn-info btn-sm">🔄 Refresh</a>
+        <a href="/export/scheduled" class="btn btn-success btn-sm">📥 Export Scheduled</a>
+    </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+    <div class="kpi-card pekerja">
+        <div class="kpi-label">👷 Total Pekerja</div>
+        <div class="kpi-value">{{ pekerja|length }}</div>
+    </div>
+    <div class="kpi-card absensi">
+        <div class="kpi-label">📋 Total Absensi</div>
+        <div class="kpi-value">{{ absensi|length }}</div>
+    </div>
+    <div class="kpi-card transaksi">
+        <div class="kpi-label">💰 Total Transaksi</div>
+        <div class="kpi-value">{{ keuangan|length }}</div>
+    </div>
+</div>
+
+<!-- EXPORT SECTION -->
+<div class="form-card">
+    <h5 style="margin-top: 0; color: #0f172a;">📤 Export Data</h5>
+    <div class="export-buttons">
+        <a href="/export/absensi" class="btn btn-info btn-sm">📊 CSV Absensi</a>
+        <a href="/export/keuangan" class="btn btn-info btn-sm">📊 CSV Keuangan</a>
+        <a href="/export/excel/absensi" class="btn btn-success btn-sm">📑 Excel Absensi</a>
+        <a href="/export/excel/keuangan" class="btn btn-success btn-sm">📑 Excel Keuangan</a>
+    </div>
+</div>
+
+<!-- TAMBAH PEKERJA FORM -->
+<div class="form-card">
+    <h5 style="margin-top: 0; color: #0f172a;">➕ Tambah Pekerja</h5>
+    <form method="post" action="/tambah_pekerja">
+        <input type="text" name="nama" placeholder="Nama Pekerja" required>
+        <input type="number" name="gaji" placeholder="Gaji/Hari" required>
+        <button type="submit" class="btn btn-success btn-sm">💾 Simpan</button>
+    </form>
+</div>
+
+<div class="section-title">📊 Visualisasi Data</div>
+<div class="chart-card">
+    <h5 style="margin-top: 0;">📊 Grafik Absensi per Pekerja</h5>
+    <div class="chart-container">
+        <canvas id="chart"></canvas>
+    </div>
+</div>
+
+<div class="chart-card">
+    <h5 style="margin-top: 0;">💰 Grafik Keuangan per Project</h5>
+    <div class="chart-container">
+        <canvas id="chartKeuangan"></canvas>
+    </div>
+</div>
+
+<div class="chart-card">
+    <h5 style="margin-top: 0;">💵 Grafik Gaji per Pekerja</h5>
+    <div class="chart-container">
+        <canvas id="chartGaji"></canvas>
+    </div>
+</div>
+
+<div class="section-title">📋 Data Tables</div>
+<div class="table-card">
+    <h5>📋 Data Absensi</h5>
+    <table>
+        <thead>
+            <tr>
+                <th>👤 Nama</th>
+                <th>📁 Project</th>
+                <th>📅 Tanggal</th>
+                <th>🕐 Masuk</th>
+                <th>🕑 Pulang</th>
+                <th>⚙️ Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in absensi %}
+            <tr>
+                <td>{{ r[1] }}</td>
+                <td>{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+                <td>{{ r[4] or '-' }}</td>
+                <td>{{ r[5] or '-' }}</td>
+                <td>
+                    <div class="btn-group">
+                        <a href="/edit_absen/{{ r[0] }}" class="btn btn-edit btn-sm">✏️ Edit</a>
+                        <a href="/hapus_absen/{{ r[0] }}" class="btn btn-del btn-sm" onclick="return confirm('Hapus?')">🗑️ Hapus</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="table-card">
+    <h5>💰 Rekap Keuangan per Project</h5>
+    <table>
+        <thead>
+            <tr>
+                <th>📁 Project</th>
+                <th>💳 Jenis</th>
+                <th>💵 Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for k in keuangan_per_project %}
+            <tr>
+                <td>{{ k[0] }}</td>
+                <td>{{ k[1] }}</td>
+                <td><strong>Rp {{ "{:,}".format(k[2]) }}</strong></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align: center; padding: 20px; color: #999;">Belum ada data</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="table-card">
+    <h5>💰 Data Keuangan Detail</h5>
+    <table>
+        <thead>
+            <tr>
+                <th>📁 Project</th>
+                <th>💳 Jenis</th>
+                <th>💵 Jumlah</th>
+                <th>📅 Tanggal</th>
+                <th>⚙️ Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for k in keuangan %}
+            <tr>
+                <td>{{ k[1] }}</td>
+                <td>{{ k[2] }}</td>
+                <td><strong>Rp {{ "{:,}".format(k[3]) }}</strong></td>
+                <td>{{ k[4] }}</td>
+                <td>
+                    <div class="btn-group">
+                        <a href="/edit_keuangan/{{ k[0] }}" class="btn btn-edit btn-sm">✏️ Edit</a>
+                        <a href="/hapus_keuangan/{{ k[0] }}" class="btn btn-del btn-sm" onclick="return confirm('Hapus?')">🗑️ Hapus</a>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align: center; padding: 20px; color: #999;">Belum ada data</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="table-card">
+    <h5>📁 Detail Project</h5>
+    <table>
+        <thead>
+            <tr>
+                <th>📁 Project</th>
+                <th>💰 Total Keuangan</th>
+                <th>👷 Pekerja</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pd in project_details %}
+            <tr>
+                <td>{{ pd[0] }}</td>
+                <td><strong>Rp {{ "{:,}".format(pd[1]) }}</strong></td>
+                <td>{{ pd[2] }} orang</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align: center; padding: 20px; color: #999;">Belum ada data</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+const data = {
+    labels: [{% for p in pekerja %}"{{ p[1] }}",{% endfor %}],
+    datasets: [{
+        label: 'Jumlah Absensi',
+        data: [
+            {% for p in pekerja %}
+            {{ absensi|selectattr(1,'equalto',p[1])|list|length }},
+            {% endfor %}
+        ],
+        backgroundColor: 'rgba(102, 126, 234, 0.5)',
+        borderColor: 'rgba(102, 126, 234, 1)',
+        borderWidth: 2
+    }]
+};
+
+new Chart(document.getElementById('chart'), {
+    type: 'bar',
+    data: data,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { beginAtZero: true }
+        },
+        plugins: {
+            legend: {
+                labels: { font: { size: 14 } }
+            }
+        }
+    }
+});
+
+const dataKeuangan = {
+    labels: [{% for k in keuangan_total_per_project %}"{{ k[0] }}",{% endfor %}],
+    datasets: [{
+        label: 'Total Keuangan (Rp)',
+        data: [{% for k in keuangan_total_per_project %}{{ k[1] }},{% endfor %}],
+        backgroundColor: 'rgba(240, 147, 251, 0.5)',
+        borderColor: 'rgba(240, 147, 251, 1)',
+        borderWidth: 2
+    }]
+};
+
+new Chart(document.getElementById('chartKeuangan'), {
+    type: 'bar',
+    data: dataKeuangan,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { beginAtZero: true }
+        },
+        plugins: {
+            legend: {
+                labels: { font: { size: 14 } }
+            }
+        }
+    }
+});
+
+const dataGaji = {
+    labels: [{% for g in gaji_per_pekerja %}"{{ g[0] }}",{% endfor %}],
+    datasets: [{
+        label: 'Total Gaji (Rp)',
+        data: [{% for g in gaji_per_pekerja %}{{ g[1]*g[2] }},{% endfor %}],
+        backgroundColor: 'rgba(16, 185, 129, 0.5)',
+        borderColor: 'rgba(16, 185, 129, 1)',
+        borderWidth: 2
+    }]
+};
+
+new Chart(document.getElementById('chartGaji'), {
+    type: 'bar',
+    data: dataGaji,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { beginAtZero: true }
+        },
+        plugins: {
+            legend: {
+                labels: { font: { size: 14 } }
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}

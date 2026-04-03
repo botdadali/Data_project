@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>💵 Slip Gaji</h2>
+
+<div class="card">
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Hari Kerja</th>
+                <th>Gaji/Hari</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for nama, hari, gaji, total in data %}
+            <tr>
+                <td>{{ nama }}</td>
+                <td>{{ hari }}</td>
+                <td>{{ gaji }}</td>
+                <td>{{ total }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a href="/" class="btn btn-edit">Kembali Dashboard</a>
+
+{% endblock %}

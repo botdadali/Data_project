@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>📋 Absensi</h2>
+
+<form method="get" class="mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-auto">
+            <label class="col-form-label">Filter Project:</label>
+        </div>
+        <div class="col-auto">
+            <select name="project" class="form-select">
+                <option value="ALL" {% if project_filter=='ALL' or not project_filter %}selected{% endif %}>Semua</option>
+                {% for p in projects %}
+                <option value="{{ p[0] }}" {% if p[0] == project_filter %}selected{% endif %}>{{ p[0] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" type="submit">Terapkan</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-bordered">
+<tr>
+<th>Nama</th><th>Project</th><th>Tanggal</th>
+<th>Masuk</th><th>Pulang</th><th>Aksi</th>
+</tr>
+
+{% for a in data %}
+<tr>
+<td>{{a[1]}}</td>
+<td>{{a[2]}}</td>
+<td>{{a[3]}}</td>
+<td>{{a[4]}}</td>
+<td>{{a[5]}}</td>
+<td>
+    <a href="/hapus_absen/{{a[0]}}" class="btn btn-danger btn-sm">Hapus</a>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+{% endblock %}

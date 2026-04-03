@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>📁 Project</h2>
+<a href="/project/tambah" class="btn btn-primary mb-3">Tambah Project</a>
+
+<table class="table table-bordered">
+<tr><th>ID</th><th>Nama Project</th><th>Aksi</th></tr>
+{% for p in data %}
+<tr>
+    <td>{{ p[0] }}</td>
+    <td>{{ p[1] }}</td>
+    <td>
+        <a href="/project/edit/{{ p[0] }}" class="btn btn-sm btn-edit">Edit</a>
+        <a href="/project/hapus/{{ p[0] }}" class="btn btn-sm btn-del">Hapus</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>💰 Keuangan</h1>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <h3>Tambah Data Keuangan</h3>
+    <form method="post" action="/keuangan">
+        <label>Project</label>
+        <select name="project" class="form-control" required>
+            <option value="UMUM">UMUM</option>
+            {% for p in projects %}
+            <option value="{{ p[0] }}">{{ p[0] }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Jenis</label>
+        <select name="jenis" class="form-control" required>
+            <option value="Masuk">Masuk</option>
+            <option value="Keluar">Keluar</option>
+            <option value="Kasbon">Kasbon</option>
+        </select>
+
+        <label>Jumlah</label>
+        <input type="number" name="jumlah" class="form-control" required>
+
+        <button type="submit" class="btn btn-primary mt-2">Simpan</button>
+        <a href="/" class="btn btn-secondary mt-2">Kembali</a>
+    </form>
+</div>
+
+<div class="card mt-3">
+    <h3>📊 Rekap Keuangan</h3>
+    <table class="table table-bordered">
+        <tr><th>Project</th><th>Jenis</th><th>Total</th></tr>
+        {% for r in rekap %}
+        <tr>
+            <td>{{ r[0] }}</td>
+            <td>{{ r[1] }}</td>
+            <td>{{ r[2] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card mt-3">
+    <h3>Detail Keuangan</h3>
+    <table class="table table-bordered">
+        <tr><th>ID</th><th>Project</th><th>Jenis</th><th>Jumlah</th><th>Tanggal</th><th>Aksi</th></tr>
+        {% for d in data %}
+        <tr>
+            <td>{{ d[0] }}</td>
+            <td>{{ d[1] }}</td>
+            <td>{{ d[2] }}</td>
+            <td>{{ d[3] }}</td>
+            <td>{{ d[4] }}</td>
+            <td>
+                <a href="/edit_keuangan/{{ d[0] }}" class="btn btn-edit btn-sm">Edit</a>
+                <a href="/hapus_keuangan/{{ d[0] }}" class="btn btn-del btn-sm">Hapus</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

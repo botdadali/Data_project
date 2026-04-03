@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>➕ Tambah Pekerja</h2>
+
+<form method="POST">
+    <div class="mb-3">
+        <label for="nama" class="form-label">Nama Pekerja</label>
+        <input type="text" class="form-control" id="nama" name="nama" required>
+    </div>
+    <div class="mb-3">
+        <label for="gaji" class="form-label">Gaji</label>
+        <input type="number" class="form-control" id="gaji" name="gaji" required min="1">
+    </div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+    <button type="submit" class="btn btn-success">Simpan</button>
+    <a href="/pekerja" class="btn btn-secondary">Batal</a>
+</form>
+
+{% endblock %}

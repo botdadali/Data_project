@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>📊 Rekap Absen</h2>
+
+<table class="table table-bordered">
+<tr>
+<th>Pekerja</th><th>Total Absen</th>
+</tr>
+
+{% for r in data %}
+<tr>
+<td>{{r[0]}}</td>
+<td>{{r[1]}}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+{% endblock %}
